@@ -3,11 +3,19 @@ Application configuration loaded from environment variables.
 
 Pydantic-Settings reads every field from the .env file automatically.
 No value is ever hardcoded here — the .env.example file lists all keys.
+
+The .env file lives at the project root (C:/Projects/ekis/.env).
+We resolve its path relative to this file so the config works regardless
+of which directory uvicorn is launched from.
 """
 
+from pathlib import Path
 from pydantic_settings import BaseSettings
-from pydantic import field_validator
 from typing import List
+
+# Navigate up from app/core/config.py → app/core → app → backend → project root
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE = PROJECT_ROOT / ".env"
 
 
 class Settings(BaseSettings):
@@ -64,7 +72,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:8501"
 
     class Config:
-        env_file = ".env"
+        env_file = str(ENV_FILE)
         env_file_encoding = "utf-8"
         case_sensitive = True
 
