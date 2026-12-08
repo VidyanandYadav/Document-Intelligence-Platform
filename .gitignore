@@ -1,0 +1,44 @@
+# Virtual environment
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Data directories (uploaded files, vector stores)
+data/uploads/
+data/processed/
+data/vector_store/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Logs
+*.log
+logs/
+
+# Alembic
+# Keep migrations, ignore auto-generated temp files
+alembic/versions/__pycache__/
+
+# Streamlit
+.streamlit/secrets.toml
