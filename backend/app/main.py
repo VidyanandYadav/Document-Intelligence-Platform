@@ -1,15 +1,12 @@
 """
 EKIS FastAPI application entry point.
-
-This file creates the FastAPI app instance, registers routers,
-configures CORS, and defines startup/shutdown lifecycle events.
 """
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.config import settings
+from app.api.v1.router import api_router
 
 # --- App instance ---
 app = FastAPI(
@@ -19,14 +16,12 @@ app = FastAPI(
         "AI-powered platform for multi-document question answering, "
         "semantic search, and enterprise knowledge management."
     ),
-    docs_url="/api/docs",        # Swagger UI
-    redoc_url="/api/redoc",      # ReDoc UI
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
 )
 
 # --- CORS ---
-# Allow the Streamlit frontend to call the API.
-# In production, replace ["*"] origins with your exact domain.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.FRONTEND_URL, "http://localhost:8501"],
@@ -35,29 +30,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# --- Mount all API routes ---
+app.include_router(api_router)
 
-# --- Lifecycle events ---
+
+# --- Lifecycle ---
 @app.on_event("startup")
 async def startup_event():
-    """Runs once when the server starts."""
     print(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
     print(f"Debug mode: {settings.DEBUG}")
-    print("API docs available at http://localhost:8000/api/docs")
+    print("API docs: http://localhost:8000/api/docs")
 
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    """Runs once when the server shuts down."""
     print("Shutting down EKIS...")
 
 
-# --- Health check ---
+# --- System endpoints ---
 @app.get("/health", tags=["System"])
 async def health_check():
-    """
-    Returns the application status and version.
-    Used by Docker health checks and monitoring tools.
-    """
+    """Basic health check used by Docker and monitoring."""
     return {
         "status": "healthy",
         "app": settings.APP_NAME,
@@ -65,7 +58,6 @@ async def health_check():
     }
 
 
-# --- Root ---
 @app.get("/", tags=["System"])
 async def root():
     return {
