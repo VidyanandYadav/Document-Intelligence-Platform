@@ -47,7 +47,52 @@
 
 ---
 
-## Phase 1: FastAPI Backend Development 🔄 (In Progress)
+## Phase 1: FastAPI Backend Development ✅
+
+### Completed
+- [x] `backend/app/db/database.py` — SQLAlchemy engine, session factory, `get_db()` dependency
+- [x] `backend/app/models/user.py` — User ORM model (id, email, hashed_password, role, is_active)
+- [x] `backend/app/models/workspace.py` — Workspace + WorkspaceMember models
+- [x] `backend/app/models/document.py` — Document + DocumentChunk models
+- [x] `backend/app/models/conversation.py` — Conversation + Message models with JSON sources
+- [x] `backend/app/schemas/` — Pydantic schemas for all models (Create/Update/Response)
+- [x] `backend/app/core/security.py` — bcrypt hashing, JWT creation/decoding, `get_current_user` dependency
+- [x] `backend/app/api/v1/endpoints/auth.py` — register, login, /me
+- [x] `backend/app/api/v1/endpoints/users.py` — CRUD with role-based access
+- [x] `backend/app/api/v1/endpoints/workspaces.py` — CRUD + member management
+- [x] `backend/app/api/v1/endpoints/documents.py` — file upload, list, delete, chunks
+- [x] `backend/app/api/v1/endpoints/conversations.py` — conversations + query placeholder
+- [x] `backend/alembic/env.py` — configured to auto-read .env and discover all models
+- [x] `scripts/test_api.py` — integration test script
+- [x] 6/6 non-DB tests pass; DB tests pending MySQL setup (Phase 2)
+
+### API Routes Available
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | /api/v1/auth/register | No | Create account |
+| POST | /api/v1/auth/login | No | Get JWT token |
+| GET | /api/v1/auth/me | Yes | Current user profile |
+| GET | /api/v1/users | Admin | List all users |
+| PATCH | /api/v1/users/{id} | Yes | Update user |
+| DELETE | /api/v1/users/{id} | Admin | Deactivate user |
+| POST | /api/v1/workspaces | Yes | Create workspace |
+| GET | /api/v1/workspaces | Yes | List accessible workspaces |
+| PATCH | /api/v1/workspaces/{id} | Yes | Update workspace |
+| DELETE | /api/v1/workspaces/{id} | Yes | Delete workspace |
+| POST | /api/v1/workspaces/{id}/members | Yes | Add member |
+| DELETE | /api/v1/workspaces/{id}/members/{uid} | Yes | Remove member |
+| POST | /api/v1/documents/upload | Yes | Upload file |
+| GET | /api/v1/documents | Yes | List documents |
+| GET | /api/v1/documents/{id} | Yes | Document metadata |
+| DELETE | /api/v1/documents/{id} | Yes | Delete document |
+| GET | /api/v1/documents/{id}/chunks | Yes | View text chunks |
+| POST | /api/v1/conversations | Yes | Start conversation |
+| GET | /api/v1/conversations | Yes | List conversations |
+| GET | /api/v1/conversations/{id} | Yes | Conversation + messages |
+| DELETE | /api/v1/conversations/{id} | Yes | Delete conversation |
+| POST | /api/v1/query | Yes | Ask a question (RAG) |
+
+---
 
 ---
 
