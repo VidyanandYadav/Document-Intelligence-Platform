@@ -1,0 +1,54 @@
+Transformer Architecture in Natural Language Processing
+
+Abstract
+The transformer architecture, introduced by Vaswani et al. in 2017, revolutionized
+natural language processing. Unlike recurrent neural networks, transformers process
+all tokens in parallel using a self-attention mechanism, dramatically reducing
+training time while improving performance on sequence tasks.
+
+Introduction
+Traditional sequence models such as LSTMs and GRUs process text sequentially,
+creating a bottleneck for long documents. Each token depends on the hidden state
+of the previous token, making parallelization difficult.
+
+The transformer solves this with multi-head self-attention. Each token attends
+to every other token in the sequence simultaneously, capturing long-range
+dependencies without recurrence.
+
+Architecture Overview
+The transformer consists of an encoder and a decoder stack. Each encoder layer
+contains two sub-layers: a multi-head self-attention mechanism and a
+position-wise fully connected feed-forward network.
+
+The encoder receives a sequence of token embeddings augmented with positional
+encodings. Since the model has no inherent sense of order, positional encodings
+inject sequence order information using sine and cosine functions of different
+frequencies.
+
+Self-Attention Mechanism
+Self-attention computes three vectors for each token: Query (Q), Key (K), and
+Value (V). The attention score between two tokens is the dot product of their
+Q and K vectors, scaled by the square root of the key dimension.
+
+Attention(Q, K, V) = softmax(QK^T / sqrt(d_k)) * V
+
+Multi-head attention runs this process h times in parallel with different
+learned projections. The outputs are concatenated and linearly transformed,
+allowing the model to attend to information from different representation
+subspaces simultaneously.
+
+Applications
+Transformers underpin modern language models including BERT, GPT, and T5.
+BERT (Bidirectional Encoder Representations from Transformers) uses only the
+encoder for tasks like text classification and question answering.
+GPT (Generative Pre-trained Transformer) uses only the decoder for text generation.
+
+Conclusion
+The transformer architecture fundamentally changed how we approach sequence
+modeling. Its parallelizable design and powerful attention mechanism make it
+the foundation of virtually all state-of-the-art NLP systems today.
+
+References
+Vaswani, A., et al. (2017). Attention is all you need. NeurIPS.
+Devlin, J., et al. (2019). BERT: Pre-training of deep bidirectional transformers.
+Brown, T., et al. (2020). Language models are few-shot learners. NeurIPS.
