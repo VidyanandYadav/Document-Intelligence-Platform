@@ -69,8 +69,11 @@ def run():
         else: failed += 1
 
         # 7. Register a real user (requires DB)
+        # Use a timestamp-based email to avoid conflicts on re-runs
+        import time
+        test_email = f"admin_{int(time.time())}@ekis.dev"
         r = client.post("/api/v1/auth/register", json={
-            "email": "admin@ekis.dev",
+            "email": test_email,
             "full_name": "EKIS Admin",
             "password": "SecurePass123",
             "role": "admin"
@@ -87,7 +90,7 @@ def run():
         # 8. Login
         if reg_ok:
             r = client.post("/api/v1/auth/login", data={
-                "username": "admin@ekis.dev",
+                "username": test_email,
                 "password": "SecurePass123"
             })
             login_ok = ok("POST /api/v1/auth/login → 200", r, 200)
