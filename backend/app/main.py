@@ -51,10 +51,13 @@ async def shutdown_event():
 @app.get("/health", tags=["System"])
 async def health_check():
     """Basic health check used by Docker and monitoring."""
+    from app.db.database import check_db_connection
+    db_ok = check_db_connection()
     return {
-        "status": "healthy",
+        "status": "healthy" if db_ok else "degraded",
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
+        "database": "connected" if db_ok else "unreachable",
     }
 
 

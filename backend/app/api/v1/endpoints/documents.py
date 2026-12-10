@@ -21,6 +21,7 @@ from app.schemas.document import DocumentResponse, DocumentListResponse, Documen
 from app.core.security import get_current_user
 from app.core.config import settings
 from app.services.document_processor import process_document
+from app.services.vector_store import delete_document_vectors
 from app.api.v1.endpoints.workspaces import _get_workspace_or_404, _check_workspace_access
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
@@ -155,6 +156,9 @@ def delete_document(
 
     ws = _get_workspace_or_404(doc.workspace_id, db)
     _check_workspace_access(ws, current_user, require_write=True)
+
+    # Remove vectors from ChromaDB
+    delete_document_vectors(document_id)
 
     # Remove file from disk
     if os.path.exists(doc.file_path):

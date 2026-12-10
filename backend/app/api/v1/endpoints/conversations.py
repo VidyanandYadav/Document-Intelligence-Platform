@@ -6,7 +6,7 @@ GET  /api/v1/conversations              — list user's conversations
 GET  /api/v1/conversations/{id}         — get conversation with messages
 DELETE /api/v1/conversations/{id}       — delete a conversation
 
-POST /api/v1/query                      — ask a question (RAG pipeline entry point)
+POST /api/v1/query                      — ask a question (semantic search + RAG)
 """
 
 from typing import List
@@ -22,6 +22,7 @@ from app.schemas.conversation import (
 )
 from app.core.security import get_current_user
 from app.api.v1.endpoints.workspaces import _get_workspace_or_404, _check_workspace_access
+from app.services.search import search_across_documents
 
 router = APIRouter(tags=["Conversations & Queries"])
 
@@ -97,7 +98,7 @@ def delete_conversation(
 
 
 # ------------------------------------------------------------------ #
-#  Query (RAG pipeline entry point)                                   #
+#  Query — Semantic Search + RAG                                      #
 # ------------------------------------------------------------------ #
 
 @router.post("/query", response_model=QueryResponse)
@@ -109,20 +110,18 @@ def query_documents(
     """
     Ask a question across documents in a workspace.
 
-    This is the main RAG endpoint. It will:
-      1. Retrieve relevant document chunks via semantic search
-      2. Build a prompt with the retrieved context
-      3. Call the Gemini API for an answer
-      4. Return the answer with source citations
+    Current behaviour (Phase 4):
+      1. Embed the question
+      2. Retrieve top-k semantically relevant chunks from ChromaDB
+      3. Return search results with source citations
+      4. Answer is a formatted summary of retrieved chunks
 
-    The full RAG pipeline is wired in Phases 6-9.
-    For now it returns a placeholder response so the endpoint
-    is testable immediately.
+    Phase 6 will replace step 4 with a Gemini LLM call.
     """
     ws = _get_workspace_or_404(query_in.workspace_id, db)
     _check_workspace_access(ws, current_user)
 
-    # Create or retrieve conversation
+    # --- Create or retrieve conversation ---
     if query_in.conversation_id:
         conv = db.query(Conversation).filter(Conversation.id == query_in.conversation_id).first()
         if not conv:
@@ -130,7 +129,6 @@ def query_documents(
         if conv.user_id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     else:
-        # Auto-create a conversation titled from the first question
         title = query_in.question[:80] + ("..." if len(query_in.question) > 80 else "")
         conv = Conversation(
             title=title,
@@ -138,37 +136,66 @@ def query_documents(
             workspace_id=query_in.workspace_id,
         )
         db.add(conv)
-        db.flush()  # get conv.id without committing
+        db.flush()
 
-    # Save the user's question as a message
+    # --- Save user message ---
     user_msg = Message(
         conversation_id=conv.id,
         role="user",
         content=query_in.question,
     )
     db.add(user_msg)
+    db.flush()
 
-    # --- Placeholder answer (replaced in Phase 8-9 with real RAG) ---
-    placeholder_answer = (
-        "The RAG pipeline will be connected in Phase 8. "
-        "Your question has been recorded and the conversation is ready."
+    # --- Semantic search ---
+    search_result = search_across_documents(
+        query=query_in.question,
+        workspace_id=query_in.workspace_id,
+        db=db,
+        top_k=query_in.top_k,
     )
 
-    # Save the assistant's answer
+    citations = search_result["citations"]
+    context_chunks = search_result["context_chunks"]
+
+    # --- Build answer from retrieved context (Gemini replaces this in Phase 6) ---
+    if context_chunks:
+        answer = (
+            f"Based on {len(citations)} relevant sections found in your documents:\n\n"
+            + "\n\n---\n\n".join(context_chunks[:3])  # show top 3 in answer
+        )
+    else:
+        answer = (
+            "No relevant content found in the uploaded documents for your question. "
+            "Please ensure relevant documents have been uploaded and processed."
+        )
+
+    # --- Save assistant message with citations ---
+    sources_json = [
+        {
+            "document_id": c.document_id,
+            "filename": c.filename,
+            "page_number": c.page_number,
+            "chunk_index": c.chunk_index,
+            "relevance_score": c.relevance_score,
+        }
+        for c in citations
+    ]
+
     assistant_msg = Message(
         conversation_id=conv.id,
         role="assistant",
-        content=placeholder_answer,
-        sources=[],
+        content=answer,
+        sources=sources_json,
     )
     db.add(assistant_msg)
     db.commit()
     db.refresh(assistant_msg)
 
     return QueryResponse(
-        answer=placeholder_answer,
+        answer=answer,
         conversation_id=conv.id,
         message_id=assistant_msg.id,
-        sources=[],
-        total_chunks_searched=0,
+        sources=citations,
+        total_chunks_searched=search_result["total_searched"],
     )

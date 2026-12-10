@@ -9,6 +9,7 @@ We resolve its path relative to this file so the config works regardless
 of which directory uvicorn is launched from.
 """
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings
 from typing import List
@@ -16,6 +17,9 @@ from typing import List
 # Navigate up from app/core/config.py → app/core → app → backend → project root
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 ENV_FILE = PROJECT_ROOT / ".env"
+
+# Suppress HuggingFace symlink warning on Windows (cosmetic only — caching still works)
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 
 class Settings(BaseSettings):
