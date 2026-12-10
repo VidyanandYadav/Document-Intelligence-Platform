@@ -20,7 +20,7 @@ COPY utils/ ./utils/
 
 # Streamlit configuration
 RUN mkdir -p /app/.streamlit
-COPY .streamlit/config.toml .streamlit/config.toml 2>/dev/null || true
+COPY .streamlit/ .streamlit/
 
 # Run as non-root
 RUN useradd --create-home --shell /bin/bash ekis

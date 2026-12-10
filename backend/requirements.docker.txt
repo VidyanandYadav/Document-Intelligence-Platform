@@ -1,5 +1,6 @@
-# Docker requirements — unpinned core packages
-# These are resolved fresh by pip inside the Python 3.11 container
+# Docker backend requirements
+# torch is intentionally excluded — sentence-transformers will pull
+# a CPU-compatible torch version automatically on first install.
 
 fastapi>=0.100.0
 uvicorn[standard]>=0.20.0
@@ -11,25 +12,12 @@ pydantic-settings>=2.0.0
 python-dotenv>=1.0.0
 python-multipart>=0.0.6
 email-validator>=2.0.0
-
-# Document processing
 pymupdf>=1.23.0
 python-docx>=1.0.0
-
-# Auth
 passlib[bcrypt]>=1.7.0
 python-jose[cryptography]>=3.3.0
-
-# AI / ML
 sentence-transformers>=2.2.0
 faiss-cpu>=1.7.0
 chromadb>=0.4.0
 google-genai>=1.0.0
-
-# Frontend (for Streamlit container, not needed in backend)
-# streamlit>=1.28.0
-
-# Testing
 httpx>=0.24.0
-pytest>=7.0.0
-pytest-asyncio>=0.21.0
