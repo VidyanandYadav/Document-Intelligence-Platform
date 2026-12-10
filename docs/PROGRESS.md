@@ -96,7 +96,32 @@
 
 ---
 
-## Phase 2: MySQL Database Design ⏳
+## Phase 2: MySQL Database Design ✅
+- MariaDB 10.4 via XAMPP, `ekis_db` database, `ekis_user` with least-privilege grants
+- 7 tables created via Alembic migration: users, workspaces, workspace_members, documents, document_chunks, conversations, messages
+
+## Phase 3: Document Upload & Text Extraction ✅
+- PyMuPDF (PDF), python-docx (DOCX), built-in (TXT) extractors with page-number tracking
+- Overlapping chunking with sentence-boundary awareness (500 chars, 50 overlap)
+- Full pipeline: extract → chunk → store in MySQL → 31/31 tests passing
+
+## Phase 4: Embeddings & Vector Database ✅
+- Sentence Transformers `all-MiniLM-L6-v2` → 384-dim vectors
+- ChromaDB persistent store, filtered search by workspace_id
+- Upload triggers embedding automatically; delete removes vectors — 35/35 tests passing
+
+## Phase 5: Gemini API Integration & Full RAG Pipeline ✅
+- `google-genai` SDK with `gemini-3.5-flash-lite` model
+- `generate_rag_answer()` — grounded answers with inline citations
+- `generate_summary()` — general / executive / technical modes
+- `compare_documents()` — similarities, differences, contradictions
+- Retry logic for 503/429 transient errors
+- New endpoints: `POST /documents/{id}/summary`, `POST /workspaces/{id}/compare`
+- 33/33 tests passing
+
+---
+
+## Phase 6: Streamlit Frontend 🔄 (In Progress)
 
 ## Phase 3: Document Upload & Text Extraction ⏳
 
