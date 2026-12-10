@@ -1,0 +1,96 @@
+# ============================================================
+# EKIS — Docker Compose
+# Starts: MySQL + FastAPI backend + Streamlit frontend
+#
+# Usage:
+#   docker compose up --build          # first run
+#   docker compose up                  # subsequent runs
+#   docker compose down                # stop all containers
+#   docker compose down -v             # stop + delete volumes (wipes DB)
+# ============================================================
+
+version: "3.9"
+
+services:
+
+  # -------------------------------------------------------- #
+  # MySQL database                                           #
+  # -------------------------------------------------------- #
+  db:
+    image: mysql:8.0
+    container_name: ekis_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ekis_db
+      MYSQL_USER: ekis_user
+      MYSQL_PASSWORD: ${DB_PASSWORD:-EkisPass2024!}
+    ports:
+      - "3307:3306"   # 3307 on host so it doesn't conflict with local MySQL
+    volumes:
+      - ekis_mysql_data:/var/lib/mysql   # persist data across restarts
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # -------------------------------------------------------- #
+  # FastAPI backend                                          #
+  # -------------------------------------------------------- #
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ekis_backend
+    restart: unless-stopped
+    env_file:
+      - .env.docker          # Docker-specific env (DB_HOST=db, not localhost)
+    environment:
+      DB_HOST: db             # override: use the Docker service name, not localhost
+      DB_PORT: "3306"
+      UPLOAD_DIR: /data/uploads
+      PROCESSED_DIR: /data/processed
+      VECTOR_STORE_DIR: /data/vector_store
+    ports:
+      - "8000:8000"
+    volumes:
+      - ekis_uploads:/data/uploads
+      - ekis_processed:/data/processed
+      - ekis_vectors:/data/vector_store
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # -------------------------------------------------------- #
+  # Streamlit frontend                                       #
+  # -------------------------------------------------------- #
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ekis_frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000   # container-to-container communication
+    ports:
+      - "8501:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+# ---------------------------------------------------------- #
+# Named volumes — data persists across docker compose down   #
+# ---------------------------------------------------------- #
+volumes:
+  ekis_mysql_data:
+  ekis_uploads:
+  ekis_processed:
+  ekis_vectors:
