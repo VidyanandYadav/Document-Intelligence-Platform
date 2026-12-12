@@ -42,3 +42,7 @@ alembic/versions/__pycache__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+react-frontend/.env.local
+react-frontend/.next/
+react-frontend/node_modules/
