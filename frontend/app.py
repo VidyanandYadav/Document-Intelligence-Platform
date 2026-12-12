@@ -40,24 +40,24 @@ header { visibility: hidden; }
     --accent:        #10b981;
     --danger:        #ef4444;
     --warning:       #f59e0b;
-    --bg-dark:       #0f1117;
-    --bg-card:       #1e2130;
-    --bg-sidebar:    #161b2e;
+    --bg-dark:       #0a0e1a;
+    --bg-card:       #111827;
+    --bg-sidebar:    #0d1117;
     --text-primary:  #f1f5f9;
     --text-muted:    #94a3b8;
-    --border:        #2d3561;
+    --border:        #1f2937;
     --radius:        12px;
 }
 
 /* ── App background ── */
 .stApp {
-    background: linear-gradient(135deg, #0f1117 0%, #161b2e 100%);
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1117 100%);
 }
 
 /* ── Sidebar ── */
 [data-testid="stSidebar"] {
-    background: var(--bg-sidebar) !important;
-    border-right: 1px solid var(--border);
+    background: #0d1117 !important;
+    border-right: 1px solid #1f2937;
 }
 [data-testid="stSidebar"] .stMarkdown p,
 [data-testid="stSidebar"] .stMarkdown { color: var(--text-primary); }

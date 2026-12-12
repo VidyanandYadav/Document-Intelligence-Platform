@@ -3,13 +3,14 @@ headless = true
 port = 8501
 address = "0.0.0.0"
 enableCORS = false
+enableXsrfProtection = false
 
 [browser]
 gatherUsageStats = false
 
 [theme]
-primaryColor = "#667eea"
-backgroundColor = "#0e1117"
-secondaryBackgroundColor = "#1a1f2e"
-textColor = "#fafafa"
+primaryColor = "#6366f1"
+backgroundColor = "#0a0e1a"
+secondaryBackgroundColor = "#111827"
+textColor = "#e2e8f0"
 font = "sans serif"
