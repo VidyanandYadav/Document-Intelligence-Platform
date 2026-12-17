@@ -9,10 +9,18 @@ Centralising API calls here means:
 """
 
 import requests
+import os
 import streamlit as st
 from typing import Optional
 
-BASE_URL = "http://127.0.0.1:8000"
+def _get_base_url() -> str:
+    """Read backend URL from Streamlit secrets, env var, or default to localhost."""
+    try:
+        return st.secrets["EKIS_API_URL"]
+    except Exception:
+        return os.environ.get("EKIS_API_URL", "http://localhost:8000")
+
+BASE_URL = _get_base_url()
 
 
 def get_headers() -> dict:
