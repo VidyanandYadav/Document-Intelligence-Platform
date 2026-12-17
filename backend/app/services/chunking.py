@@ -104,6 +104,20 @@ def chunk_pages(
     total_len = len(full_text)
 
     while start < total_len:
+        # Stop if remaining text is shorter than a minimum chunk size
+        if len(full_text) - start < 20:
+            # Grab the rest as one final chunk if there's anything left
+            remaining = full_text[start:].strip()
+            if remaining and (not chunks or chunks[-1].content != remaining):
+                chunks.append(TextChunk(
+                    chunk_index=len(chunks),
+                    content=remaining,
+                    page_number=get_page_for_char(start),
+                    char_start=start,
+                    char_end=total_len,
+                ))
+            break
+
         end = min(start + chunk_size, total_len)
 
         # Try to end at a sentence boundary within ±100 chars of target end
