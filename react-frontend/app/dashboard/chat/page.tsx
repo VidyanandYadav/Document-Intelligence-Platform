@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Send, Plus, Trash2, FileText, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function ChatPage() {
   const [workspaces, setWorkspaces]       = useState<Workspace[]>([]);
@@ -221,7 +223,36 @@ function MessageBubble({ message }: { message: Message }) {
             ? "bg-indigo-600/20 border border-indigo-500/25 text-indigo-100 rounded-tr-sm"
             : "bg-gray-800/60 border border-gray-700 text-gray-200 rounded-tl-sm"
         )}>
-          <p className="whitespace-pre-wrap">{message.content}</p>
+          {isUser ? (
+            <p className="whitespace-pre-wrap">{message.content}</p>
+          ) : (
+            <div className="markdown-body">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  p:      ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+                  strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+                  em:     ({ children }) => <em className="italic text-gray-300">{children}</em>,
+                  h1:     ({ children }) => <h1 className="text-lg font-bold text-white mt-3 mb-2">{children}</h1>,
+                  h2:     ({ children }) => <h2 className="text-base font-bold text-white mt-3 mb-2">{children}</h2>,
+                  h3:     ({ children }) => <h3 className="text-sm font-bold text-gray-100 mt-2 mb-1">{children}</h3>,
+                  ul:     ({ children }) => <ul className="list-disc list-inside space-y-1 my-2 ml-2">{children}</ul>,
+                  ol:     ({ children }) => <ol className="list-decimal list-inside space-y-1 my-2 ml-2">{children}</ol>,
+                  li:     ({ children }) => <li className="text-gray-200 leading-relaxed">{children}</li>,
+                  code:   ({ children }) => <code className="bg-gray-900 text-indigo-300 px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>,
+                  pre:    ({ children }) => <pre className="bg-gray-900 border border-gray-700 rounded-xl p-3 my-2 overflow-x-auto text-xs font-mono text-gray-300">{children}</pre>,
+                  blockquote: ({ children }) => <blockquote className="border-l-2 border-indigo-500/40 pl-3 my-2 text-gray-400 italic">{children}</blockquote>,
+                  a:      ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline underline-offset-2">{children}</a>,
+                  hr:     () => <hr className="border-gray-700 my-3" />,
+                  table:  ({ children }) => <table className="w-full border-collapse my-2 text-xs">{children}</table>,
+                  th:     ({ children }) => <th className="border border-gray-700 px-3 py-1.5 bg-gray-800 text-gray-200 font-semibold text-left">{children}</th>,
+                  td:     ({ children }) => <td className="border border-gray-700 px-3 py-1.5 text-gray-300">{children}</td>,
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          )}
         </div>
         {!isUser && message.sources && message.sources.length > 0 && (
           <div className="mt-2">

@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardBody } from "@/components/ui/Card";
 import { GitCompare, CheckSquare, Square } from "lucide-react";
 import { fileIcon } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function ComparePage() {
   const [workspaces, setWorkspaces]   = useState<Workspace[]>([]);
@@ -128,7 +130,23 @@ export default function ComparePage() {
                   </div>
                 </div>
                 <div className="prose prose-sm prose-invert max-w-none">
-                  <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">{result.comparison}</p>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      p:      ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed text-gray-300">{children}</p>,
+                      strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+                      h1:     ({ children }) => <h1 className="text-lg font-bold text-white mt-4 mb-2">{children}</h1>,
+                      h2:     ({ children }) => <h2 className="text-base font-bold text-white mt-4 mb-2">{children}</h2>,
+                      h3:     ({ children }) => <h3 className="text-sm font-semibold text-gray-100 mt-3 mb-1">{children}</h3>,
+                      ul:     ({ children }) => <ul className="list-disc list-inside space-y-1.5 my-2 ml-2">{children}</ul>,
+                      ol:     ({ children }) => <ol className="list-decimal list-inside space-y-1.5 my-2 ml-2">{children}</ol>,
+                      li:     ({ children }) => <li className="text-gray-300 leading-relaxed">{children}</li>,
+                      hr:     () => <hr className="border-gray-700 my-4" />,
+                      blockquote: ({ children }) => <blockquote className="border-l-2 border-indigo-500/40 pl-3 my-2 text-gray-400 italic">{children}</blockquote>,
+                    }}
+                  >
+                    {result.comparison}
+                  </ReactMarkdown>
                 </div>
               </CardBody>
             </Card>

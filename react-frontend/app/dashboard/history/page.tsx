@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { History, Trash2, ChevronDown, ChevronUp, FileText } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function HistoryPage() {
   const [workspaces, setWorkspaces]       = useState<Workspace[]>([]);
@@ -100,7 +102,23 @@ export default function HistoryPage() {
                           ? "bg-indigo-600/15 border border-indigo-500/20 text-indigo-100 rounded-tr-sm"
                           : "bg-gray-800/60 border border-gray-700 text-gray-300 rounded-tl-sm"
                       }`}>
-                        <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                        {msg.role === "user" ? (
+                          <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                        ) : (
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              p:      ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+                              strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+                              ul:     ({ children }) => <ul className="list-disc list-inside space-y-1 my-2 ml-2">{children}</ul>,
+                              ol:     ({ children }) => <ol className="list-decimal list-inside space-y-1 my-2 ml-2">{children}</ol>,
+                              li:     ({ children }) => <li className="leading-relaxed">{children}</li>,
+                              code:   ({ children }) => <code className="bg-gray-900 text-indigo-300 px-1 py-0.5 rounded text-xs font-mono">{children}</code>,
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        )}
                         {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
                           <div className="mt-2 flex items-center gap-1 text-xs text-indigo-400">
                             <FileText className="w-3 h-3" />
